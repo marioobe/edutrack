@@ -1,0 +1,748 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Jadwal Kuliah — EduTrack</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+    <style>
+      html {
+        scroll-behavior: smooth;
+      }
+
+      .section-title {
+        border-left: 4px solid #0d6efd;
+        padding-left: 12px;
+      }
+
+      /* Kalender grid */
+      .calendar-grid {
+        display: grid;
+        grid-template-columns: 60px repeat(6, 1fr);
+        gap: 0;
+        border: 1px solid #dee2e6;
+        border-radius: 12px;
+        overflow: hidden;
+        background: white;
+      }
+
+      .cal-header {
+        background: #0d6efd;
+        color: white;
+        text-align: center;
+        padding: 10px 4px;
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+      }
+
+      .cal-header.time-col {
+        background: #084298;
+      }
+
+      .cal-time {
+        background: #f8f9fa;
+        border-right: 1px solid #dee2e6;
+        border-bottom: 1px solid #f0f0f0;
+        font-size: 0.68rem;
+        color: #6c757d;
+        text-align: center;
+        padding: 6px 2px;
+        font-weight: 600;
+      }
+
+      .cal-cell {
+        border-right: 1px solid #f0f0f0;
+        border-bottom: 1px solid #f0f0f0;
+        min-height: 36px;
+        position: relative;
+      }
+
+      .cal-cell:last-child {
+        border-right: none;
+      }
+
+      /* Jadwal card di dalam kalender */
+      .jadwal-block {
+        border-radius: 6px;
+        padding: 4px 6px;
+        font-size: 0.7rem;
+        font-weight: 600;
+        line-height: 1.3;
+        cursor: pointer;
+        transition: opacity 0.15s;
+        margin: 2px;
+        position: relative;
+      }
+      .jadwal-block:hover {
+        opacity: 0.85;
+      }
+      .jadwal-block.jenis-kuliah {
+        background: #dbeafe;
+        color: #1e40af;
+        border-left: 3px solid #3b82f6;
+      }
+      .jadwal-block.jenis-praktikum {
+        background: #dcfce7;
+        color: #166534;
+        border-left: 3px solid #22c55e;
+      }
+      .jadwal-block.jenis-bimbingan {
+        background: #fef9c3;
+        color: #854d0e;
+        border-left: 3px solid #eab308;
+      }
+
+      /* ── Action buttons di dalam jadwal block ── */
+      .jadwal-actions {
+        position: absolute;
+        top: 3px;
+        right: 3px;
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        opacity: 0;
+        transition: opacity 0.15s;
+      }
+      .jadwal-block:hover .jadwal-actions {
+        opacity: 1;
+      }
+      .btn-cal-edit,
+      .btn-cal-del {
+        width: 20px;
+        height: 20px;
+        border: none;
+        border-radius: 4px;
+        font-size: 0.6rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        line-height: 1;
+        padding: 0;
+      }
+      .btn-cal-edit {
+        background: rgba(13, 110, 253, 0.15);
+        color: #1d4ed8;
+      }
+      .btn-cal-edit:hover {
+        background: #1d4ed8;
+        color: #fff;
+      }
+      .btn-cal-del {
+        background: rgba(220, 53, 69, 0.15);
+        color: #dc3545;
+      }
+      .btn-cal-del:hover {
+        background: #dc3545;
+        color: #fff;
+      }
+
+      /* Badge jenis */
+      .badge-kuliah {
+        background: #dbeafe;
+        color: #1e40af;
+      }
+      .badge-praktikum {
+        background: #dcfce7;
+        color: #166534;
+      }
+      .badge-bimbingan {
+        background: #fef9c3;
+        color: #854d0e;
+      }
+
+      /* List view mobile */
+      .jadwal-list-item {
+        border-left: 4px solid;
+        border-radius: 8px;
+        padding: 10px 14px;
+        margin-bottom: 8px;
+        background: white;
+      }
+      .jadwal-list-item.jenis-kuliah {
+        border-color: #3b82f6;
+      }
+      .jadwal-list-item.jenis-praktikum {
+        border-color: #22c55e;
+      }
+      .jadwal-list-item.jenis-bimbingan {
+        border-color: #eab308;
+      }
+    </style>
+  </head>
+
+  <body class="bg-light">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow fixed-top">
+      <div class="container">
+        <a class="navbar-brand fw-bold" href="index.html"><i class="fas fa-graduation-cap me-2"></i>EduTrack</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navMenu">
+          <ul class="navbar-nav ms-auto align-items-center">
+            <li class="nav-item">
+              <a class="nav-link" href="index.html"><i class="fas fa-home me-1"></i>Home</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="taskmanager.html"><i class="fas fa-tasks me-1"></i>Task Manager</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="tugas.html"><i class="fas fa-clipboard-check me-1"></i>Tugas</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link active" href="jadwal.html"><i class="fas fa-calendar-alt me-1"></i>Jadwal</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="nilai.html"><i class="fas fa-chart-bar me-1"></i>Nilai</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="profile.html"><i class="fas fa-user-circle me-1"></i>Profil</a>
+            </li>
+            <li class="nav-item ms-2">
+              <span class="navbar-text text-white me-2"><i class="fas fa-user-circle me-1"></i><span id="navUserName">...</span></span>
+            </li>
+            <li class="nav-item">
+              <button id="btnLogout" class="btn btn-outline-light btn-sm"><i class="fas fa-right-from-bracket me-1"></i>Logout</button>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+    <div class="container" style="padding-top: 88px; padding-bottom: 48px">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+          <h2 class="section-title fw-bold mb-1"><i class="fas fa-calendar-alt text-primary me-2"></i>Jadwal Kuliah</h2>
+          <p class="text-muted mb-0 small">Kelola jadwal kuliah, praktikum, dan bimbingan kamu.</p>
+        </div>
+        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalTambahJadwal"><i class="fas fa-plus me-1"></i>Tambah Jadwal</button>
+      </div>
+
+      <div class="d-flex gap-3 mb-3 flex-wrap">
+        <span class="badge badge-kuliah px-3 py-2 rounded-pill fs-7"> <i class="fas fa-circle me-1" style="font-size: 8px"></i>Kuliah </span>
+        <span class="badge badge-praktikum px-3 py-2 rounded-pill"> <i class="fas fa-circle me-1" style="font-size: 8px"></i>Praktikum </span>
+        <span class="badge badge-bimbingan px-3 py-2 rounded-pill"> <i class="fas fa-circle me-1" style="font-size: 8px"></i>Bimbingan </span>
+        <span class="text-muted small ms-auto align-self-center"> <i class="fas fa-info-circle me-1"></i>Klik ✏ untuk edit, ✕ untuk hapus </span>
+      </div>
+
+      <div id="globalAlert" class="alert py-2 small mb-3" style="display: none"></div>
+
+      <div class="d-none d-lg-block mb-4">
+        <div class="calendar-grid" id="calendarGrid">
+          <div class="cal-header time-col">JAM</div>
+          <div class="cal-header">SENIN</div>
+          <div class="cal-header">SELASA</div>
+          <div class="cal-header">RABU</div>
+          <div class="cal-header">KAMIS</div>
+          <div class="cal-header">JUMAT</div>
+          <div class="cal-header">SABTU</div>
+        </div>
+      </div>
+
+      <div class="d-lg-none mb-4" id="mobileView">
+        <div class="text-center text-muted py-4"><i class="fas fa-spinner fa-spin me-2"></i>Memuat jadwal...</div>
+      </div>
+
+      <div class="row g-3" id="summaryCards">
+        <div class="col-4">
+          <div class="card border-0 shadow-sm text-center py-3">
+            <div class="fw-bold fs-4 text-primary" id="totalJadwal">0</div>
+            <div class="text-muted small">Total Jadwal</div>
+          </div>
+        </div>
+        <div class="col-4">
+          <div class="card border-0 shadow-sm text-center py-3">
+            <div class="fw-bold fs-4 text-success" id="hariAktif">0</div>
+            <div class="text-muted small">Hari Aktif</div>
+          </div>
+        </div>
+        <div class="col-4">
+          <div class="card border-0 shadow-sm text-center py-3">
+            <div class="fw-bold fs-4 text-warning" id="totalSks">0</div>
+            <div class="text-muted small">Total Jam/Minggu</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal fade" id="modalTambahJadwal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h6 class="modal-title fw-bold"><i class="fas fa-calendar-plus text-primary me-2"></i>Tambah Jadwal</h6>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body">
+            <div id="jadwalAlert" class="alert alert-danger py-2 small mb-3" style="display: none"></div>
+
+            <label class="form-label fw-semibold">Mata Kuliah</label>
+            <input type="text" id="jMatkul" class="form-control mb-3" placeholder="Contoh: Pemrograman Web" />
+
+            <div class="row g-2 mb-3">
+              <div class="col-6">
+                <label class="form-label fw-semibold">Jenis</label>
+                <select id="jJenis" class="form-select">
+                  <option value="kuliah">📚 Kuliah</option>
+                  <option value="praktikum">🔬 Praktikum</option>
+                  <option value="bimbingan">👨‍🏫 Bimbingan</option>
+                </select>
+              </div>
+              <div class="col-6">
+                <label class="form-label fw-semibold">Hari</label>
+                <select id="jHari" class="form-select">
+                  <option value="senin">Senin</option>
+                  <option value="selasa">Selasa</option>
+                  <option value="rabu">Rabu</option>
+                  <option value="kamis">Kamis</option>
+                  <option value="jumat">Jumat</option>
+                  <option value="sabtu">Sabtu</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="row g-2 mb-3">
+              <div class="col-6">
+                <label class="form-label fw-semibold">Jam Mulai</label>
+                <input type="time" id="jMulai" class="form-control" value="07:00" />
+              </div>
+              <div class="col-6">
+                <label class="form-label fw-semibold">Jam Selesai</label>
+                <input type="time" id="jSelesai" class="form-control" value="09:00" />
+              </div>
+            </div>
+
+            <label class="form-label fw-semibold">Ruang <span class="text-muted fw-normal">(opsional)</span></label>
+            <input type="text" id="jRuang" class="form-control" placeholder="Contoh: Lab A, Ruang 301..." />
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
+            <button type="button" id="btnSimpanJadwal" class="btn btn-primary btn-sm"><i class="fas fa-plus me-1"></i>Tambah</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal fade" id="modalEditJadwal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h6 class="modal-title fw-bold"><i class="fas fa-pen text-primary me-2"></i>Edit Jadwal</h6>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body">
+            <div id="editJadwalAlert" class="alert alert-danger py-2 small mb-3" style="display: none"></div>
+            <input type="hidden" id="editJadwalId" />
+
+            <label class="form-label fw-semibold">Mata Kuliah</label>
+            <input type="text" id="eMatkul" class="form-control mb-3" placeholder="Contoh: Pemrograman Web" />
+
+            <div class="row g-2 mb-3">
+              <div class="col-6">
+                <label class="form-label fw-semibold">Jenis</label>
+                <select id="eJenis" class="form-select">
+                  <option value="kuliah">Kuliah</option>
+                  <option value="praktikum">Praktikum</option>
+                  <option value="bimbingan">Bimbingan</option>
+                </select>
+              </div>
+              <div class="col-6">
+                <label class="form-label fw-semibold">Hari</label>
+                <select id="eHari" class="form-select">
+                  <option value="senin">Senin</option>
+                  <option value="selasa">Selasa</option>
+                  <option value="rabu">Rabu</option>
+                  <option value="kamis">Kamis</option>
+                  <option value="jumat">Jumat</option>
+                  <option value="sabtu">Sabtu</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="row g-2 mb-3">
+              <div class="col-6">
+                <label class="form-label fw-semibold">Jam Mulai</label>
+                <input type="time" id="eMulai" class="form-control" />
+              </div>
+              <div class="col-6">
+                <label class="form-label fw-semibold">Jam Selesai</label>
+                <input type="time" id="eSelesai" class="form-control" />
+              </div>
+            </div>
+
+            <label class="form-label fw-semibold">Ruang <span class="text-muted fw-normal">(opsional)</span></label>
+            <input type="text" id="eRuang" class="form-control" placeholder="Contoh: Lab A, Ruang 301..." />
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
+            <button type="button" id="btnSimpanEditJadwal" class="btn btn-primary btn-sm"><i class="fas fa-save me-1"></i>Simpan</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script src="auth-check.js"></script>
+    <script>
+      const API = 'http://localhost:3000';
+      const token = localStorage.getItem('token');
+      document.getElementById('navUserName').textContent = localStorage.getItem('userName') || 'User';
+
+      document.getElementById('btnLogout').addEventListener('click', () => {
+        localStorage.clear();
+        window.location.href = 'login.html';
+      });
+
+      // =====================
+      // CONSTANTS
+      // =====================
+      const HARI_LIST = ['senin', 'selasa', 'rabu', 'kamis', 'jumat', 'sabtu'];
+      const HARI_LABEL = { senin: 'Senin', selasa: 'Selasa', rabu: 'Rabu', kamis: 'Kamis', jumat: 'Jumat', sabtu: 'Sabtu' };
+      const JENIS_ICON = { kuliah: '📚', praktikum: '🔬', bimbingan: '👨‍🏫' };
+
+      // Jam yang ditampilkan di kalender: 07.00 - 20.00
+      const JAM_START = 7;
+      const JAM_END = 20;
+
+      // =====================
+      // FETCH JADWAL
+      // =====================
+      let allJadwal = [];
+
+      async function fetchJadwal() {
+        try {
+          const res = await fetch(`${API}/api/jadwal`, {
+            headers: { Authorization: `Bearer ${token}` },
+          });
+          if (res.status === 401 || res.status === 403) {
+            localStorage.clear();
+            window.location.href = 'login.html';
+            return;
+          }
+          allJadwal = await res.json();
+          renderKalender(allJadwal);
+          renderMobile(allJadwal);
+          updateSummary(allJadwal);
+        } catch {
+          showAlert('Gagal memuat jadwal. Pastikan server backend jalan!', 'danger');
+        }
+      }
+
+      // =====================
+      // RENDER KALENDER DESKTOP
+      // =====================
+      function renderKalender(jadwal) {
+        const grid = document.getElementById('calendarGrid');
+
+        // Hapus rows lama (biarkan 7 header)
+        const headers = Array.from(grid.children).slice(0, 7);
+        grid.innerHTML = '';
+        headers.forEach((h) => grid.appendChild(h));
+
+        // Kelompokkan jadwal per hari
+        const perHari = {};
+        HARI_LIST.forEach((h) => (perHari[h] = []));
+        jadwal.forEach((j) => {
+          if (perHari[j.hari]) perHari[j.hari].push(j);
+        });
+
+        // Render per jam
+        for (let jam = JAM_START; jam < JAM_END; jam++) {
+          // Kolom waktu
+          const timeCell = document.createElement('div');
+          timeCell.className = 'cal-time';
+          timeCell.textContent = `${String(jam).padStart(2, '0')}:00`;
+          grid.appendChild(timeCell);
+
+          // Kolom tiap hari
+          HARI_LIST.forEach((hari) => {
+            const cell = document.createElement('div');
+            cell.className = 'cal-cell';
+
+            // Cari jadwal yang MULAI di jam ini
+            const jadwalJam = perHari[hari].filter((j) => {
+              const mulai = parseInt(j.jam_mulai.split(':')[0]);
+              return mulai === jam;
+            });
+
+            jadwalJam.forEach((j) => {
+              const mulai = timeToMinutes(j.jam_mulai);
+              const selesai = timeToMinutes(j.jam_selesai);
+              const durasi = selesai - mulai; // menit
+              const tinggi = Math.max((durasi / 60) * 36, 36); // px per jam = 36px
+
+              const block = document.createElement('div');
+              block.className = `jadwal-block jenis-${j.jenis}`;
+              block.style.minHeight = tinggi + 'px';
+              block.style.paddingRight = '28px'; // ruang untuk tombol aksi
+
+              block.innerHTML = `
+                <div class="jadwal-actions">
+                  <button class="btn-cal-edit"
+                    title="Edit jadwal"
+                    onclick="editJadwal(${j.id}, event)">
+                    <i class="fas fa-pen"></i>
+                  </button>
+                  <button class="btn-cal-del"
+                    title="Hapus jadwal"
+                    onclick="hapusJadwal(${j.id}, event)">
+                    <i class="fas fa-times"></i>
+                  </button>
+                </div>
+                <div class="fw-semibold">${JENIS_ICON[j.jenis]} ${j.mata_kuliah}</div>
+                <div style="font-weight:400;font-size:0.65rem;opacity:0.85;margin-top:2px;">
+                  ${formatJam(j.jam_mulai)}–${formatJam(j.jam_selesai)}
+                  ${j.ruang ? `· ${j.ruang}` : ''}
+                </div>
+              `;
+              cell.appendChild(block);
+            });
+
+            grid.appendChild(cell);
+          });
+        }
+      }
+
+      // =====================
+      // RENDER MOBILE LIST
+      // =====================
+      function renderMobile(jadwal) {
+        const el = document.getElementById('mobileView');
+        if (jadwal.length === 0) {
+          el.innerHTML = '<div class="text-center text-muted py-4"><i class="fas fa-calendar-xmark me-2"></i>Belum ada jadwal.</div>';
+          return;
+        }
+
+        let html = '';
+        HARI_LIST.forEach((hari) => {
+          const items = jadwal.filter((j) => j.hari === hari);
+          if (items.length === 0) return;
+          html += `<div class="fw-bold text-primary mb-2 mt-3">${HARI_LABEL[hari]}</div>`;
+          items.forEach((j) => {
+            html += `
+              <div class="jadwal-list-item jenis-${j.jenis} shadow-sm d-flex justify-content-between align-items-start">
+                <div>
+                  <div class="fw-semibold">${JENIS_ICON[j.jenis]} ${j.mata_kuliah}</div>
+                  <small class="text-muted">${formatJam(j.jam_mulai)} – ${formatJam(j.jam_selesai)}
+                    ${j.ruang ? `· ${j.ruang}` : ''}</small>
+                </div>
+                <div class="d-flex gap-1">
+                  <button class="btn btn-sm btn-outline-primary border-0" onclick="editJadwal(${j.id}, event)">
+                    <i class="fas fa-pen"></i>
+                  </button>
+                  <button class="btn btn-sm btn-outline-danger border-0" onclick="hapusJadwal(${j.id}, event)">
+                    <i class="fas fa-trash"></i>
+                  </button>
+                </div>
+              </div>
+            `;
+          });
+        });
+        el.innerHTML = html;
+      }
+
+      // =====================
+      // SUMMARY
+      // =====================
+      function updateSummary(jadwal) {
+        const hariAktif = new Set(jadwal.map((j) => j.hari)).size;
+        const totalJam = jadwal.reduce((acc, j) => {
+          return acc + (timeToMinutes(j.jam_selesai) - timeToMinutes(j.jam_mulai));
+        }, 0);
+
+        document.getElementById('totalJadwal').textContent = jadwal.length;
+        document.getElementById('hariAktif').textContent = hariAktif;
+        document.getElementById('totalSks').textContent = Math.round(totalJam / 60) + ' jam';
+      }
+
+      // =====================
+      // TAMBAH JADWAL
+      // =====================
+      document.getElementById('btnSimpanJadwal').addEventListener('click', async () => {
+        const mata_kuliah = document.getElementById('jMatkul').value.trim();
+        const jenis = document.getElementById('jJenis').value;
+        const hari = document.getElementById('jHari').value;
+        const jam_mulai = document.getElementById('jMulai').value;
+        const jam_selesai = document.getElementById('jSelesai').value;
+        const ruang = document.getElementById('jRuang').value.trim();
+        const alertEl = document.getElementById('jadwalAlert');
+
+        if (!mata_kuliah) {
+          alertEl.textContent = 'Nama mata kuliah wajib diisi!';
+          alertEl.style.display = 'block';
+          return;
+        }
+        alertEl.style.display = 'none';
+
+        const btn = document.getElementById('btnSimpanJadwal');
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Menyimpan...';
+
+        try {
+          const res = await fetch(`${API}/api/jadwal`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${token}`,
+            },
+            body: JSON.stringify({ mata_kuliah, jenis, hari, jam_mulai, jam_selesai, ruang }),
+          });
+
+          const data = await res.json();
+
+          if (res.ok) {
+            bootstrap.Modal.getInstance(document.getElementById('modalTambahJadwal')).hide();
+            document.getElementById('jMatkul').value = '';
+            document.getElementById('jRuang').value = '';
+            fetchJadwal();
+            showAlert('Jadwal berhasil ditambahkan! ✅', 'success');
+          } else {
+            alertEl.textContent = data.message || 'Gagal menambah jadwal.';
+            alertEl.style.display = 'block';
+          }
+        } catch {
+          alertEl.textContent = 'Gagal terhubung ke server!';
+          alertEl.style.display = 'block';
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fas fa-plus me-1"></i>Tambah';
+        }
+      });
+
+      // =====================
+      // EDIT JADWAL
+      // =====================
+      function editJadwal(id, event) {
+        // Hentikan event sampai ke elemen lain — cegah konflik dengan hapus
+        if (event) {
+          event.stopPropagation();
+          event.stopImmediatePropagation();
+          event.preventDefault();
+        }
+
+        const j = allJadwal.find((x) => x.id === id);
+        if (!j) return;
+
+        document.getElementById('editJadwalId').value = j.id;
+        document.getElementById('eMatkul').value = j.mata_kuliah;
+        document.getElementById('eJenis').value = j.jenis;
+        document.getElementById('eHari').value = j.hari;
+        document.getElementById('eMulai').value = j.jam_mulai.slice(0, 5);
+        document.getElementById('eSelesai').value = j.jam_selesai.slice(0, 5);
+        document.getElementById('eRuang').value = j.ruang || '';
+        document.getElementById('editJadwalAlert').style.display = 'none';
+
+        new bootstrap.Modal(document.getElementById('modalEditJadwal')).show();
+      }
+
+      document.getElementById('btnSimpanEditJadwal').addEventListener('click', async () => {
+        const id = document.getElementById('editJadwalId').value;
+        const mata_kuliah = document.getElementById('eMatkul').value.trim();
+        const jenis = document.getElementById('eJenis').value;
+        const hari = document.getElementById('eHari').value;
+        const jam_mulai = document.getElementById('eMulai').value;
+        const jam_selesai = document.getElementById('eSelesai').value;
+        const ruang = document.getElementById('eRuang').value.trim();
+        const alertEl = document.getElementById('editJadwalAlert');
+
+        if (!mata_kuliah) {
+          alertEl.textContent = 'Nama mata kuliah wajib diisi!';
+          alertEl.style.display = 'block';
+          return;
+        }
+        if (!jam_mulai || !jam_selesai) {
+          alertEl.textContent = 'Jam mulai dan jam selesai wajib diisi!';
+          alertEl.style.display = 'block';
+          return;
+        }
+        if (jam_mulai >= jam_selesai) {
+          alertEl.textContent = 'Jam mulai harus lebih awal dari jam selesai!';
+          alertEl.style.display = 'block';
+          return;
+        }
+        alertEl.style.display = 'none';
+
+        const btn = document.getElementById('btnSimpanEditJadwal');
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Menyimpan...';
+
+        try {
+          const res = await fetch(`${API}/api/jadwal/${id}`, {
+            method: 'PUT',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${token}`,
+            },
+            body: JSON.stringify({ mata_kuliah, jenis, hari, jam_mulai, jam_selesai, ruang }),
+          });
+
+          const data = await res.json();
+
+          if (res.ok) {
+            bootstrap.Modal.getInstance(document.getElementById('modalEditJadwal')).hide();
+            fetchJadwal();
+            showAlert('Jadwal berhasil diperbarui! ✅', 'success');
+          } else {
+            alertEl.textContent = data.message || 'Gagal menyimpan jadwal.';
+            alertEl.style.display = 'block';
+          }
+        } catch {
+          alertEl.textContent = 'Gagal terhubung ke server!';
+          alertEl.style.display = 'block';
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fas fa-save me-1"></i>Simpan';
+        }
+      });
+
+      // =====================
+      // HAPUS JADWAL
+      // =====================
+      async function hapusJadwal(id, event) {
+        if (event) {
+          event.stopPropagation();
+          event.stopImmediatePropagation();
+          event.preventDefault();
+        }
+        if (!confirm('Yakin mau hapus jadwal ini?')) return;
+        try {
+          const res = await fetch(`${API}/api/jadwal/${id}`, {
+            method: 'DELETE',
+            headers: { Authorization: `Bearer ${token}` },
+          });
+          if (res.ok) {
+            fetchJadwal();
+            showAlert('Jadwal dihapus.', 'warning');
+          }
+        } catch {
+          showAlert('Gagal menghapus jadwal.', 'danger');
+        }
+      }
+
+      // =====================
+      // HELPERS
+      // =====================
+      function timeToMinutes(time) {
+        const [h, m] = time.split(':').map(Number);
+        return h * 60 + m;
+      }
+
+      function formatJam(time) {
+        const [h, m] = time.split(':');
+        return `${h}.${m}`;
+      }
+
+      function showAlert(msg, type = 'success') {
+        const el = document.getElementById('globalAlert');
+        el.className = `alert alert-${type} py-2 small mb-3`;
+        el.textContent = msg;
+        el.style.display = 'block';
+        setTimeout(() => (el.style.display = 'none'), 3000);
+      }
+
+      // =====================
+      // INIT
+      // =====================
+      fetchJadwal();
+    </script>
+  </body>
+</html>

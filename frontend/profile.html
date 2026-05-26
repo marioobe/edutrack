@@ -1,0 +1,842 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script src="auth-check.js"></script>
+    <title>Profil Saya — EduTrack</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+    <style>
+      html {
+        scroll-behavior: smooth;
+      }
+
+      /* ── Avatar ── */
+      .avatar-wrap {
+        position: relative;
+        display: inline-block;
+        cursor: pointer;
+      }
+      .avatar-wrap:hover .avatar-overlay {
+        opacity: 1;
+      }
+      .avatar-img {
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        object-fit: cover;
+        box-shadow: 0 4px 18px rgba(13, 110, 253, 0.28);
+        border: 3px solid #fff;
+      }
+      .avatar-circle {
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #0d6efd 0%, #6ea8fe 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.2rem;
+        font-weight: 700;
+        color: #fff;
+        box-shadow: 0 4px 18px rgba(13, 110, 253, 0.28);
+        border: 3px solid #fff;
+      }
+      .avatar-overlay {
+        position: absolute;
+        inset: 0;
+        border-radius: 50%;
+        background: rgba(0, 0, 0, 0.45);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        transition: opacity 0.2s;
+        color: #fff;
+        font-size: 0.8rem;
+        flex-direction: column;
+        gap: 2px;
+      }
+
+      /* ── Stat cards ── */
+      .stat-card {
+        border: none;
+        border-radius: 14px;
+        padding: 20px 16px;
+        text-align: center;
+        transition:
+          transform 0.18s,
+          box-shadow 0.18s;
+      }
+      .stat-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1) !important;
+      }
+      .stat-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.3rem;
+        margin: 0 auto 10px;
+      }
+
+      /* ── Deadline list ── */
+      .deadline-item {
+        border-left: 3px solid #dee2e6;
+        padding-left: 12px;
+      }
+      .deadline-item.soon {
+        border-color: #ffc107;
+      }
+      .deadline-item.overdue {
+        border-color: #dc3545;
+      }
+      .deadline-item.ok {
+        border-color: #198754;
+      }
+
+      /* ── Ring ── */
+      .ring-bg {
+        fill: none;
+        stroke: #e9ecef;
+        stroke-width: 8;
+      }
+      .ring-fg {
+        fill: none;
+        stroke: #0d6efd;
+        stroke-width: 8;
+        stroke-linecap: round;
+        stroke-dasharray: 226;
+        stroke-dashoffset: 226;
+        transform: rotate(-90deg);
+        transform-origin: center;
+        transition: stroke-dashoffset 0.6s ease;
+      }
+
+      /* ── Tab edit ── */
+      .nav-pills .nav-link {
+        color: #495057;
+        border-radius: 10px;
+      }
+      .nav-pills .nav-link.active {
+        background: #0d6efd;
+        color: #fff;
+      }
+
+      /* ── Toast ── */
+      #toastWrap {
+        position: fixed;
+        bottom: 24px;
+        right: 24px;
+        z-index: 9999;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+    </style>
+  </head>
+
+  <body class="bg-light">
+    <!-- NAVBAR -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow fixed-top">
+      <div class="container">
+        <a class="navbar-brand fw-bold" href="index.html"><i class="fas fa-graduation-cap me-2"></i>EduTrack</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navMenu">
+          <ul class="navbar-nav ms-auto align-items-center">
+            <li class="nav-item">
+              <a class="nav-link" href="index.html"><i class="fas fa-home me-1"></i>Home</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="taskmanager.html"><i class="fas fa-tasks me-1"></i>Task Manager</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="tugas.html"><i class="fas fa-clipboard-check me-1"></i>Tugas</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="jadwal.html"><i class="fas fa-calendar-alt me-1"></i>Jadwal</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="nilai.html"><i class="fas fa-chart-bar me-1"></i>Nilai</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link active" href="profile.html"><i class="fas fa-user-circle me-1"></i>Profil</a>
+            </li>
+            <li class="nav-item ms-2">
+              <span class="navbar-text text-white me-2"><i class="fas fa-user-circle me-1"></i><span id="navUserName">...</span></span>
+            </li>
+            <li class="nav-item">
+              <button id="btnLogout" class="btn btn-outline-light btn-sm"><i class="fas fa-right-from-bracket me-1"></i>Logout</button>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <div class="container" style="padding-top: 90px; padding-bottom: 60px; max-width: 900px">
+      <!-- HEADER PROFIL -->
+      <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-4">
+          <div class="d-flex align-items-center gap-4 flex-wrap">
+            <div class="avatar-wrap" onclick="document.getElementById('inputFoto').click()" title="Klik untuk ganti foto">
+              <div class="avatar-circle" id="avatarCircle">??</div>
+              <img id="avatarImg" class="avatar-img d-none" src="" alt="Foto Profil" />
+              <div class="avatar-overlay">
+                <i class="fas fa-camera fs-5"></i>
+                <span>Ganti</span>
+              </div>
+            </div>
+            <input type="file" id="inputFoto" accept="image/*" class="d-none" />
+
+            <div class="flex-grow-1">
+              <h4 class="fw-bold mb-1" id="profileName">Memuat...</h4>
+              <p class="text-muted mb-1 small" id="profileEmail"><i class="fas fa-envelope me-1"></i>...</p>
+              <p class="text-muted mb-2 small" id="profileInfo" style="display: none"></p>
+              <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 rounded-pill px-3"> <i class="fas fa-user-graduate me-1"></i>Mahasiswa </span>
+            </div>
+
+            <div class="d-flex flex-column gap-2 align-items-end">
+              <div class="text-end text-muted small d-none d-md-block">
+                <div><i class="fas fa-calendar-plus me-1"></i>Bergabung sejak</div>
+                <div class="fw-semibold text-dark" id="profileJoined">—</div>
+              </div>
+              <button class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#modalEditProfil"><i class="fas fa-pen me-1"></i>Edit Profil</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STAT CARDS -->
+      <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+          <div class="card stat-card shadow-sm h-100">
+            <div class="stat-icon bg-primary bg-opacity-10 text-primary"><i class="fas fa-list-check"></i></div>
+            <div class="fw-bold fs-3 text-primary" id="statTotal">—</div>
+            <div class="text-muted small mt-1">Total Tugas</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="card stat-card shadow-sm h-100">
+            <div class="stat-icon bg-success bg-opacity-10 text-success"><i class="fas fa-circle-check"></i></div>
+            <div class="fw-bold fs-3 text-success" id="statSelesai">—</div>
+            <div class="text-muted small mt-1">Selesai</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="card stat-card shadow-sm h-100">
+            <div class="stat-icon bg-warning bg-opacity-10 text-warning"><i class="fas fa-hourglass-half"></i></div>
+            <div class="fw-bold fs-3 text-warning" id="statBelum">—</div>
+            <div class="text-muted small mt-1">Belum Selesai</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="card stat-card shadow-sm h-100">
+            <div class="stat-icon bg-danger bg-opacity-10 text-danger"><i class="fas fa-triangle-exclamation"></i></div>
+            <div class="fw-bold fs-3 text-danger" id="statLewat">—</div>
+            <div class="text-muted small mt-1">Lewat Deadline</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- GRID BAWAH -->
+      <div class="row g-4">
+        <div class="col-md-5">
+          <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white fw-bold border-bottom"><i class="fas fa-chart-pie text-primary me-2"></i>Progress Keseluruhan</div>
+            <div class="card-body text-center py-4">
+              <svg width="110" height="110" viewBox="0 0 88 88" class="mb-2">
+                <circle class="ring-bg" cx="44" cy="44" r="36" />
+                <circle id="ringFg" class="ring-fg" cx="44" cy="44" r="36" />
+              </svg>
+              <div class="fw-bold fs-2 text-primary" id="progressPct">0%</div>
+              <div class="text-muted small">tugas selesai</div>
+            </div>
+          </div>
+          <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white fw-bold border-bottom"><i class="fas fa-flag text-primary me-2"></i>Distribusi Prioritas</div>
+            <div class="card-body" id="priorityDist">
+              <div class="text-center text-muted py-3 small">Memuat...</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-7">
+          <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white fw-bold border-bottom">
+              <i class="fas fa-clock text-primary me-2"></i>Tugas Mendatang
+              <span class="badge bg-primary rounded-pill ms-1" id="upcomingCount">0</span>
+            </div>
+            <div class="card-body px-3 py-2" id="upcomingList">
+              <div class="text-center text-muted py-3 small">Memuat...</div>
+            </div>
+          </div>
+          <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white fw-bold border-bottom"><i class="fas fa-graduation-cap text-primary me-2"></i>Progress per Mata Kuliah</div>
+            <div class="card-body" id="matkulProgress">
+              <div class="text-center text-muted py-3 small">Memuat...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ MODAL EDIT PROFIL ══ -->
+    <div class="modal fade" id="modalEditProfil" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+          <div class="modal-header border-bottom">
+            <h6 class="modal-title fw-bold"><i class="fas fa-user-pen text-primary me-2"></i>Edit Profil</h6>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body p-4">
+            <!-- Tab nav -->
+            <ul class="nav nav-pills mb-4 gap-1" id="editTab">
+              <li class="nav-item">
+                <button class="nav-link active px-4" data-tab="info"><i class="fas fa-id-card me-1"></i>Info Akun</button>
+              </li>
+              <li class="nav-item">
+                <button class="nav-link px-4" data-tab="password"><i class="fas fa-lock me-1"></i>Ganti Password</button>
+              </li>
+            </ul>
+
+            <!-- Tab Info -->
+            <div id="tabInfo">
+              <div id="infoAlert" class="alert py-2 small mb-3" style="display: none"></div>
+
+              <div class="text-center mb-3">
+                <div class="avatar-wrap mx-auto" onclick="document.getElementById('inputFoto').click()" style="display: inline-block">
+                  <div class="avatar-circle" id="modalAvatarCircle" style="width: 72px; height: 72px; font-size: 1.6rem">??</div>
+                  <img id="modalAvatarImg" class="d-none" style="width: 72px; height: 72px; border-radius: 50%; object-fit: cover; border: 3px solid #fff; box-shadow: 0 2px 10px rgba(13, 110, 253, 0.25)" src="" alt="" />
+                  <div class="avatar-overlay"><i class="fas fa-camera"></i></div>
+                </div>
+                <div class="small text-muted mt-1">Klik foto untuk ganti</div>
+                <button type="button" id="btnHapusFoto" class="btn btn-link btn-sm text-danger p-0 mt-1" style="display: none"><i class="fas fa-trash me-1"></i>Hapus foto</button>
+              </div>
+
+              <label class="form-label fw-semibold">Nama Lengkap</label>
+              <input type="text" id="editName" class="form-control mb-3" placeholder="Nama lengkap..." />
+
+              <label class="form-label fw-semibold">Email</label>
+              <input type="email" id="editEmail" class="form-control mb-3" placeholder="email@contoh.com" />
+
+              <div class="row g-2">
+                <div class="col-6">
+                  <label class="form-label fw-semibold">NIM <span class="text-muted fw-normal small">(opsional)</span></label>
+                  <input type="text" id="editNim" class="form-control" placeholder="2023001..." />
+                </div>
+                <div class="col-6">
+                  <label class="form-label fw-semibold">Program Studi <span class="text-muted fw-normal small">(opsional)</span></label>
+                  <input type="text" id="editProdi" class="form-control" placeholder="Informatika" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Tab Password -->
+            <div id="tabPassword" style="display: none">
+              <div id="pwAlert" class="alert py-2 small mb-3" style="display: none"></div>
+
+              <label class="form-label fw-semibold">Password Lama</label>
+              <div class="input-group mb-3">
+                <input type="password" id="pwLama" class="form-control" placeholder="Password saat ini..." />
+                <button class="btn btn-outline-secondary toggle-pw" type="button" data-target="pwLama">
+                  <i class="fas fa-eye"></i>
+                </button>
+              </div>
+
+              <label class="form-label fw-semibold">Password Baru</label>
+              <div class="input-group mb-1">
+                <input type="password" id="pwBaru" class="form-control" placeholder="Minimal 8 karakter..." />
+                <button class="btn btn-outline-secondary toggle-pw" type="button" data-target="pwBaru">
+                  <i class="fas fa-eye"></i>
+                </button>
+              </div>
+              <div class="bg-light rounded mb-1" style="height: 5px">
+                <div
+                  id="pwStrengthBar"
+                  style="
+                    width: 0%;
+                    height: 5px;
+                    border-radius: 4px;
+                    background: #dee2e6;
+                    transition:
+                      width 0.3s,
+                      background 0.3s;
+                  "
+                ></div>
+              </div>
+              <div class="small mb-3" id="pwStrengthLabel"></div>
+
+              <label class="form-label fw-semibold">Konfirmasi Password Baru</label>
+              <div class="input-group">
+                <input type="password" id="pwKonfirmasi" class="form-control" placeholder="Ulangi password baru..." />
+                <button class="btn btn-outline-secondary toggle-pw" type="button" data-target="pwKonfirmasi">
+                  <i class="fas fa-eye"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer border-top">
+            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
+            <button type="button" id="btnSimpanProfil" class="btn btn-primary btn-sm" data-active-tab="info"><i class="fas fa-save me-1"></i>Simpan Perubahan</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast container -->
+    <div id="toastWrap"></div>
+
+    <!-- FOOTER -->
+    <footer class="bg-dark text-secondary pt-4 pb-3">
+      <div class="container text-center small">&copy; 2026 EduTrack — Dibuat dengan <i class="fas fa-heart text-danger mx-1"></i> Oleh Kelompok 3.</div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+      const API = 'http://localhost:3000';
+      const token = localStorage.getItem('token');
+
+      // ── Decode JWT ──────────────────────────────────────────────────
+      function decodeToken(t) {
+        try {
+          return JSON.parse(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+        } catch {
+          return {};
+        }
+      }
+      const payload = decodeToken(token);
+
+      // ── Toast ───────────────────────────────────────────────────────
+      function showToast(msg, type = 'success') {
+        const wrap = document.getElementById('toastWrap');
+        const color = type === 'success' ? 'bg-success' : type === 'danger' ? 'bg-danger' : 'bg-warning text-dark';
+        const icon = type === 'success' ? 'fa-circle-check' : type === 'danger' ? 'fa-circle-xmark' : 'fa-triangle-exclamation';
+        const el = document.createElement('div');
+        el.className = `toast align-items-center text-white ${color} border-0 show`;
+        el.innerHTML = `<div class="d-flex">
+          <div class="toast-body"><i class="fas ${icon} me-2"></i>${msg}</div>
+          <button type="button" class="btn-close btn-close-white me-2 m-auto"
+            onclick="this.closest('.toast').remove()"></button></div>`;
+        wrap.appendChild(el);
+        setTimeout(() => el.remove(), 3500);
+      }
+
+      // ── State profil (localStorage) ─────────────────────────────────
+      let profileData = {
+        name: localStorage.getItem('profileName') || payload.name || localStorage.getItem('userName') || 'User',
+        email: localStorage.getItem('profileEmail') || payload.email || '—',
+        nim: localStorage.getItem('profileNim') || '',
+        prodi: localStorage.getItem('profileProdi') || '',
+        foto: localStorage.getItem('profileFoto') || '',
+      };
+
+      function saveLocal() {
+        localStorage.setItem('profileName', profileData.name);
+        localStorage.setItem('profileEmail', profileData.email);
+        localStorage.setItem('profileNim', profileData.nim);
+        localStorage.setItem('profileProdi', profileData.prodi);
+        localStorage.setItem('userName', profileData.name);
+        if (profileData.foto) localStorage.setItem('profileFoto', profileData.foto);
+        else localStorage.removeItem('profileFoto');
+      }
+
+      // ── Render header ────────────────────────────────────────────────
+      function renderHeader() {
+        document.getElementById('profileName').textContent = profileData.name;
+        document.getElementById('profileEmail').innerHTML = '<i class="fas fa-envelope me-1"></i>' + profileData.email;
+
+        const infoEl = document.getElementById('profileInfo');
+        const parts = [];
+        if (profileData.nim) parts.push('<i class="fas fa-id-badge me-1"></i>' + profileData.nim);
+        if (profileData.prodi) parts.push('<i class="fas fa-book me-1 ms-2"></i>' + profileData.prodi);
+        if (parts.length) {
+          infoEl.innerHTML = parts.join('');
+          infoEl.style.display = '';
+        } else {
+          infoEl.style.display = 'none';
+        }
+
+        const initials = profileData.name
+          .split(' ')
+          .map((w) => w[0])
+          .slice(0, 2)
+          .join('')
+          .toUpperCase();
+        const circleEl = document.getElementById('avatarCircle');
+        const imgEl = document.getElementById('avatarImg');
+        if (profileData.foto) {
+          circleEl.classList.add('d-none');
+          imgEl.src = profileData.foto;
+          imgEl.classList.remove('d-none');
+        } else {
+          imgEl.classList.add('d-none');
+          circleEl.classList.remove('d-none');
+          circleEl.textContent = initials;
+        }
+
+        if (payload.iat) {
+          document.getElementById('profileJoined').textContent = new Date(payload.iat * 1000).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+        }
+      }
+
+      // ── Sync avatar kecil di modal ───────────────────────────────────
+      function syncModalAvatar() {
+        const mc = document.getElementById('modalAvatarCircle');
+        const mi = document.getElementById('modalAvatarImg');
+        const hapusBtn = document.getElementById('btnHapusFoto');
+        const initials = profileData.name
+          .split(' ')
+          .map((w) => w[0])
+          .slice(0, 2)
+          .join('')
+          .toUpperCase();
+        if (profileData.foto) {
+          mc.classList.add('d-none');
+          mi.src = profileData.foto;
+          mi.classList.remove('d-none');
+          hapusBtn.style.display = '';
+        } else {
+          mi.classList.add('d-none');
+          mc.classList.remove('d-none');
+          mc.textContent = initials;
+          hapusBtn.style.display = 'none';
+        }
+      }
+
+      // ── Foto: upload ─────────────────────────────────────────────────
+      document.getElementById('inputFoto').addEventListener('change', function () {
+        const file = this.files[0];
+        if (!file) return;
+        if (file.size > 2 * 1024 * 1024) {
+          showToast('Ukuran foto maksimal 2 MB', 'danger');
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          profileData.foto = e.target.result;
+          saveLocal();
+          renderHeader();
+          syncModalAvatar();
+          showToast('Foto profil diperbarui!');
+        };
+        reader.readAsDataURL(file);
+        this.value = '';
+      });
+
+      // ── Foto: hapus ──────────────────────────────────────────────────
+      document.getElementById('btnHapusFoto').addEventListener('click', () => {
+        if (!confirm('Hapus foto profil?')) return;
+        profileData.foto = '';
+        saveLocal();
+        renderHeader();
+        syncModalAvatar();
+        showToast('Foto profil dihapus');
+      });
+
+      // ── Tab switching ────────────────────────────────────────────────
+      document.querySelectorAll('#editTab .nav-link').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#editTab .nav-link').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          const tab = btn.dataset.tab;
+          document.getElementById('tabInfo').style.display = tab === 'info' ? '' : 'none';
+          document.getElementById('tabPassword').style.display = tab === 'password' ? '' : 'none';
+          document.getElementById('btnSimpanProfil').dataset.activeTab = tab;
+          document.getElementById('infoAlert').style.display = 'none';
+          document.getElementById('pwAlert').style.display = 'none';
+        });
+      });
+
+      // Isi form saat modal dibuka
+      document.getElementById('modalEditProfil').addEventListener('show.bs.modal', () => {
+        document.getElementById('editName').value = profileData.name;
+        document.getElementById('editEmail').value = profileData.email;
+        document.getElementById('editNim').value = profileData.nim;
+        document.getElementById('editProdi').value = profileData.prodi;
+        // Reset ke tab Info
+        document.querySelectorAll('#editTab .nav-link')[0].click();
+        ['pwLama', 'pwBaru', 'pwKonfirmasi'].forEach((id) => (document.getElementById(id).value = ''));
+        document.getElementById('pwStrengthBar').style.width = '0%';
+        document.getElementById('pwStrengthLabel').textContent = '';
+        syncModalAvatar();
+      });
+
+      // ── Show/hide password ───────────────────────────────────────────
+      document.querySelectorAll('.toggle-pw').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const inp = document.getElementById(btn.dataset.target);
+          const isText = inp.type === 'text';
+          inp.type = isText ? 'password' : 'text';
+          btn.querySelector('i').className = isText ? 'fas fa-eye' : 'fas fa-eye-slash';
+        });
+      });
+
+      // ── Password strength ────────────────────────────────────────────
+      document.getElementById('pwBaru').addEventListener('input', function () {
+        const v = this.value;
+        let score = 0;
+        if (v.length >= 8) score++;
+        if (/[A-Z]/.test(v)) score++;
+        if (/[0-9]/.test(v)) score++;
+        if (/[^A-Za-z0-9]/.test(v)) score++;
+        const bar = document.getElementById('pwStrengthBar');
+        const lbl = document.getElementById('pwStrengthLabel');
+        const cfg = [
+          { w: '0%', bg: '#dee2e6', txt: '', cls: '' },
+          { w: '25%', bg: '#dc3545', txt: '🔴 Lemah', cls: 'text-danger' },
+          { w: '50%', bg: '#ffc107', txt: '🟡 Cukup', cls: 'text-warning' },
+          { w: '75%', bg: '#0dcaf0', txt: '🔵 Baik', cls: 'text-info' },
+          { w: '100%', bg: '#198754', txt: '🟢 Kuat sekali', cls: 'text-success' },
+        ];
+        bar.style.width = v.length ? cfg[score].w : '0%';
+        bar.style.background = cfg[score].bg;
+        lbl.textContent = cfg[score].txt;
+        lbl.className = 'small mb-3 ' + cfg[score].cls;
+      });
+
+      // ── Logout ──────────────────────────────────────────────────────
+
+      // ── Simpan (Info / Password) ─────────────────────────────────────
+      document.getElementById('btnSimpanProfil').addEventListener('click', async () => {
+        const activeTab = document.getElementById('btnSimpanProfil').dataset.activeTab || 'info';
+        const btn = document.getElementById('btnSimpanProfil');
+
+        // ─ Tab Info ──────────────────────────────────────────────────
+        if (activeTab === 'info') {
+          const name = document.getElementById('editName').value.trim();
+          const email = document.getElementById('editEmail').value.trim();
+          const nim = document.getElementById('editNim').value.trim();
+          const prodi = document.getElementById('editProdi').value.trim();
+          const alertEl = document.getElementById('infoAlert');
+
+          const showErr = (msg) => {
+            alertEl.className = 'alert alert-danger py-2 small mb-3';
+            alertEl.textContent = msg;
+            alertEl.style.display = 'block';
+          };
+          if (!name) {
+            showErr('Nama tidak boleh kosong!');
+            return;
+          }
+          if (!email || !/\S+@\S+\.\S+/.test(email)) {
+            showErr('Format email tidak valid!');
+            return;
+          }
+          alertEl.style.display = 'none';
+
+          btn.disabled = true;
+          btn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Menyimpan...';
+          try {
+            // TODO: ganti baris ini dengan API call saat backend sudah siap
+            // await fetch(`${API}/api/auth/profile`, {
+            //   method: 'PUT',
+            //   headers: { 'Content-Type':'application/json', 'Authorization':`Bearer ${token}` },
+            //   body: JSON.stringify({ name, email, nim, prodi, foto: profileData.foto })
+            // });
+            await new Promise((r) => setTimeout(r, 500)); // simulasi
+
+            profileData = { ...profileData, name, email, nim, prodi };
+            saveLocal();
+            renderHeader();
+            bootstrap.Modal.getInstance(document.getElementById('modalEditProfil')).hide();
+            showToast('Profil berhasil diperbarui!');
+          } catch {
+            showErr('Gagal menyimpan. Cek koneksi ke server!');
+          } finally {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-save me-1"></i>Simpan Perubahan';
+          }
+        }
+
+        // ─ Tab Password ───────────────────────────────────────────────
+        if (activeTab === 'password') {
+          const lama = document.getElementById('pwLama').value;
+          const baru = document.getElementById('pwBaru').value;
+          const konfirmasi = document.getElementById('pwKonfirmasi').value;
+          const alertEl = document.getElementById('pwAlert');
+
+          const showErr = (msg) => {
+            alertEl.className = 'alert alert-danger py-2 small mb-3';
+            alertEl.textContent = msg;
+            alertEl.style.display = 'block';
+          };
+          if (!lama) {
+            showErr('Password lama wajib diisi!');
+            return;
+          }
+          if (baru.length < 8) {
+            showErr('Password baru minimal 8 karakter!');
+            return;
+          }
+          if (baru !== konfirmasi) {
+            showErr('Konfirmasi password tidak cocok!');
+            return;
+          }
+          alertEl.style.display = 'none';
+
+          btn.disabled = true;
+          btn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Menyimpan...';
+          try {
+            // TODO: ganti baris ini dengan API call saat backend sudah siap
+            // await fetch(`${API}/api/auth/password`, {
+            //   method: 'PUT',
+            //   headers: { 'Content-Type':'application/json', 'Authorization':`Bearer ${token}` },
+            //   body: JSON.stringify({ oldPassword: lama, newPassword: baru })
+            // });
+            await new Promise((r) => setTimeout(r, 500)); // simulasi
+
+            ['pwLama', 'pwBaru', 'pwKonfirmasi'].forEach((id) => (document.getElementById(id).value = ''));
+            document.getElementById('pwStrengthBar').style.width = '0%';
+            document.getElementById('pwStrengthLabel').textContent = '';
+            bootstrap.Modal.getInstance(document.getElementById('modalEditProfil')).hide();
+            showToast('Password berhasil diubah!');
+          } catch {
+            showErr('Gagal mengubah password. Cek koneksi ke server!');
+          } finally {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-save me-1"></i>Simpan Perubahan';
+          }
+        }
+      });
+
+      // ══ STATISTIK TUGAS ══════════════════════════════════════════════
+      function dayDiff(deadline) {
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        return Math.round((new Date(deadline) - today) / 86400000);
+      }
+      function fmtDate(d) {
+        return new Date(d).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+      }
+
+      async function loadProfile() {
+        let tasks = [];
+        try {
+          const res = await fetch(`${API}/api/tasks`, {
+            headers: { Authorization: `Bearer ${token}` },
+          });
+          if (res.status === 401 || res.status === 403) {
+            localStorage.clear();
+            window.location.href = 'index.html';
+            return;
+          }
+          tasks = await res.json();
+        } catch {
+          ['statTotal', 'statSelesai', 'statBelum', 'statLewat'].forEach((id) => {
+            document.getElementById(id).textContent = '!';
+          });
+          document.getElementById('upcomingList').innerHTML = '<div class="text-danger small py-2"><i class="fas fa-triangle-exclamation me-1"></i>Gagal memuat data. Cek koneksi ke server.</div>';
+          return;
+        }
+
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const total = tasks.length;
+        const selesai = tasks.filter((t) => t.is_done).length;
+        const lewat = tasks.filter((t) => !t.is_done && t.deadline && new Date(t.deadline) < today).length;
+        const belum = total - selesai - lewat;
+        const pct = total > 0 ? Math.round((selesai / total) * 100) : 0;
+
+        document.getElementById('statTotal').textContent = total;
+        document.getElementById('statSelesai').textContent = selesai;
+        document.getElementById('statBelum').textContent = belum;
+        document.getElementById('statLewat').textContent = lewat;
+        document.getElementById('progressPct').textContent = pct + '%';
+        document.getElementById('ringFg').style.strokeDashoffset = 226 - (pct / 100) * 226;
+
+        // Distribusi prioritas
+        const countP = { tinggi: 0, sedang: 0, rendah: 0 };
+        tasks.forEach((t) => {
+          if (countP[t.priority] !== undefined) countP[t.priority]++;
+        });
+        const prioConfig = [
+          { key: 'tinggi', label: '🔴 Tinggi', color: 'bg-danger' },
+          { key: 'sedang', label: '🟡 Sedang', color: 'bg-warning' },
+          { key: 'rendah', label: '🟢 Rendah', color: 'bg-success' },
+        ];
+        document.getElementById('priorityDist').innerHTML =
+          total === 0
+            ? '<div class="text-muted small text-center py-2">Belum ada tugas.</div>'
+            : prioConfig
+                .map((p) => {
+                  const p2 = Math.round((countP[p.key] / total) * 100);
+                  return `<div class="mb-3">
+                <div class="d-flex justify-content-between mb-1">
+                  <span class="small fw-semibold">${p.label}</span>
+                  <span class="small text-muted">${countP[p.key]} tugas · ${p2}%</span>
+                </div>
+                <div class="progress rounded-pill" style="height:8px">
+                  <div class="progress-bar ${p.color} rounded-pill" style="width:${p2}%"></div>
+                </div></div>`;
+                })
+                .join('');
+
+        // Tugas mendatang
+        const upcoming = tasks
+          .filter((t) => !t.is_done && t.deadline)
+          .sort((a, b) => new Date(a.deadline) - new Date(b.deadline))
+          .slice(0, 6);
+        document.getElementById('upcomingCount').textContent = upcoming.length;
+        const prioColors = { tinggi: 'bg-danger', sedang: 'bg-warning text-dark', rendah: 'bg-success' };
+        document.getElementById('upcomingList').innerHTML =
+          upcoming.length === 0
+            ? '<div class="text-center text-muted py-3 small">Tidak ada tugas yang menunggu! 🎉</div>'
+            : upcoming
+                .map((t, i) => {
+                  const diff = dayDiff(t.deadline);
+                  const cls = diff < 0 ? 'overdue' : diff <= 3 ? 'soon' : 'ok';
+                  const badge =
+                    diff < 0
+                      ? `<span class="badge bg-danger bg-opacity-10 text-danger small">⚠ Lewat ${Math.abs(diff)} hari</span>`
+                      : diff === 0
+                        ? `<span class="badge bg-warning bg-opacity-10 text-warning small">⏰ Hari ini!</span>`
+                        : diff <= 3
+                          ? `<span class="badge bg-warning bg-opacity-10 text-warning small">⏳ ${diff} hari lagi</span>`
+                          : `<span class="badge bg-success bg-opacity-10 text-success small"><i class="fas fa-calendar me-1"></i>${fmtDate(t.deadline)}</span>`;
+                  return `<div class="d-flex align-items-start gap-3 py-2 ${i < upcoming.length - 1 ? 'border-bottom' : ''}">
+                <div class="deadline-item ${cls} flex-grow-1">
+                  <div class="fw-semibold small">${t.title || '(tanpa judul)'}</div>
+                  <div class="d-flex flex-wrap gap-1 mt-1 align-items-center">
+                    <span class="badge ${prioColors[t.priority] || 'bg-secondary'}" style="font-size:.7rem">${t.priority}</span>
+                    ${t.mata_kuliah ? `<span class="badge bg-primary bg-opacity-10 text-primary" style="font-size:.7rem">${t.mata_kuliah}</span>` : ''}
+                    ${badge}
+                  </div>
+                </div></div>`;
+                })
+                .join('');
+
+        // Progress per matkul
+        const matkulSet = [...new Set(tasks.map((t) => t.mata_kuliah).filter(Boolean))].sort();
+        const colors = ['bg-primary', 'bg-success', 'bg-warning', 'bg-info', 'bg-danger'];
+        document.getElementById('matkulProgress').innerHTML =
+          matkulSet.length === 0
+            ? '<div class="text-muted small text-center py-2">Belum ada mata kuliah.</div>'
+            : matkulSet
+                .map((nama, i) => {
+                  const mk = tasks.filter((t) => t.mata_kuliah === nama);
+                  const done = mk.filter((t) => t.is_done).length;
+                  const p = mk.length > 0 ? Math.round((done / mk.length) * 100) : 0;
+                  return `<div class="${i < matkulSet.length - 1 ? 'mb-3' : ''}">
+                <div class="d-flex justify-content-between mb-1">
+                  <span class="fw-semibold small">${nama}</span>
+                  <span class="text-muted small">${done}/${mk.length} — ${p}%</span>
+                </div>
+                <div class="progress rounded-pill" style="height:8px">
+                  <div class="progress-bar ${colors[i % colors.length]} rounded-pill" style="width:${p}%"></div>
+                </div></div>`;
+                })
+                .join('');
+      }
+
+      // ── Init ─────────────────────────────────────────────────────────
+      renderHeader();
+      loadProfile();
+    </script>
+  </body>
+</html>

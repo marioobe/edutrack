@@ -1,0 +1,710 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script src="auth-check.js"></script>
+    <title>Monitoring Nilai — EduTrack</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+    <style>
+      html {
+        scroll-behavior: smooth;
+      }
+      .section-title {
+        border-left: 4px solid #0d6efd;
+        padding-left: 12px;
+      }
+      .grade-badge {
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 0.85rem;
+        flex-shrink: 0;
+      }
+      .grade-A {
+        background: #dcfce7;
+        color: #166534;
+      }
+      .grade-B {
+        background: #dbeafe;
+        color: #1e40af;
+      }
+      .grade-C {
+        background: #fef9c3;
+        color: #854d0e;
+      }
+      .grade-D {
+        background: #fee2e2;
+        color: #991b1b;
+      }
+      .grade-E {
+        background: #f3f4f6;
+        color: #374151;
+      }
+      .nilai-row:hover {
+        background: #f8f9ff;
+      }
+      .sem-tab {
+        cursor: pointer;
+        padding: 5px 16px;
+        border-radius: 20px;
+        font-size: 0.83rem;
+        font-weight: 600;
+        border: none;
+        background: #f1f5f9;
+        color: #64748b;
+        transition: all 0.15s;
+      }
+      .sem-tab.active {
+        background: #0d6efd;
+        color: white;
+      }
+      .sem-tab:hover:not(.active) {
+        background: #e2e8f0;
+      }
+      .ipk-ring-bg {
+        fill: none;
+        stroke: #e9ecef;
+        stroke-width: 10;
+      }
+      .ipk-ring-fg {
+        fill: none;
+        stroke-width: 10;
+        stroke-linecap: round;
+        stroke-dasharray: 283;
+        stroke-dashoffset: 283;
+        transform: rotate(-90deg);
+        transform-origin: center;
+        transition:
+          stroke-dashoffset 0.7s ease,
+          stroke 0.3s ease;
+      }
+    </style>
+  </head>
+  <body class="bg-light">
+    <!-- NAVBAR -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow fixed-top">
+      <div class="container">
+        <a class="navbar-brand fw-bold" href="index.html"><i class="fas fa-graduation-cap me-2"></i>EduTrack</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navMenu">
+          <ul class="navbar-nav ms-auto align-items-center">
+            <li class="nav-item">
+              <a class="nav-link" href="index.html"><i class="fas fa-home me-1"></i>Home</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="taskmanager.html"><i class="fas fa-tasks me-1"></i>Task Manager</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="tugas.html"><i class="fas fa-clipboard-check me-1"></i>Tugas</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="jadwal.html"><i class="fas fa-calendar-alt me-1"></i>Jadwal</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link active" href="nilai.html"><i class="fas fa-chart-bar me-1"></i>Nilai</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="profile.html"><i class="fas fa-user-circle me-1"></i>Profil</a>
+            </li>
+            <li class="nav-item ms-2">
+              <span class="navbar-text text-white me-2"><i class="fas fa-user-circle me-1"></i><span id="navUserName">...</span></span>
+            </li>
+            <li class="nav-item">
+              <button id="btnLogout" class="btn btn-outline-light btn-sm"><i class="fas fa-right-from-bracket me-1"></i>Logout</button>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <!-- BREADCRUMB -->
+    <div class="bg-white border-bottom" style="padding-top: 76px">
+      <div class="container py-2">
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb mb-0 small">
+            <li class="breadcrumb-item"><a href="taskmanager.html" class="text-decoration-none">Task Manager</a></li>
+            <li class="breadcrumb-item active">Monitoring Nilai</li>
+          </ol>
+        </nav>
+      </div>
+    </div>
+
+    <div class="container py-4">
+      <!-- Header -->
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+          <h2 class="section-title fw-bold mb-1"><i class="fas fa-chart-bar text-primary me-2"></i>Monitoring Nilai</h2>
+          <p class="text-muted mb-0 small">Lacak nilai per mata kuliah dan hitung IPK otomatis.</p>
+        </div>
+        <div class="d-flex gap-2">
+          <a href="taskmanager.html" class="btn btn-outline-secondary btn-sm"><i class="fas fa-arrow-left me-1"></i>Kembali</a>
+          <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#modalTambahNilai"><i class="fas fa-plus me-1"></i>Tambah Nilai</button>
+        </div>
+      </div>
+
+      <!-- Alert global -->
+      <div id="globalAlert" class="alert py-2 small mb-3" style="display: none"></div>
+
+      <div class="row g-4">
+        <!-- SIDEBAR -->
+        <div class="col-lg-4">
+          <!-- IPK Card -->
+          <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-primary text-white fw-bold"><i class="fas fa-star me-2"></i>IPK Kumulatif</div>
+            <div class="card-body text-center py-4">
+              <svg width="110" height="110" viewBox="0 0 100 100" class="mb-2">
+                <circle class="ipk-ring-bg" cx="50" cy="50" r="45" />
+                <circle id="ipkRing" class="ipk-ring-fg" cx="50" cy="50" r="45" stroke="#0d6efd" />
+              </svg>
+              <div class="fw-bold text-primary" style="font-size: 2rem" id="ipkValue">—</div>
+              <div class="text-muted small" id="ipkPredikat">Belum ada data</div>
+              <hr class="my-3" />
+              <div class="row g-2 text-center">
+                <div class="col-4">
+                  <div class="bg-light rounded p-2">
+                    <div class="fw-bold text-primary" id="totalMatkul">0</div>
+                    <div class="text-muted" style="font-size: 0.72rem">Matkul</div>
+                  </div>
+                </div>
+                <div class="col-4">
+                  <div class="bg-light rounded p-2">
+                    <div class="fw-bold text-success" id="totalSks">0</div>
+                    <div class="text-muted" style="font-size: 0.72rem">Total SKS</div>
+                  </div>
+                </div>
+                <div class="col-4">
+                  <div class="bg-light rounded p-2">
+                    <div class="fw-bold text-warning" id="totalSemester">0</div>
+                    <div class="text-muted" style="font-size: 0.72rem">Semester</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Distribusi Grade -->
+          <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-bottom fw-bold"><i class="fas fa-chart-pie text-primary me-2"></i>Distribusi Grade</div>
+            <div class="card-body py-3" id="distribusiGrade">
+              <div class="text-center text-muted small py-2">Belum ada data</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MAIN -->
+        <div class="col-lg-8">
+          <!-- Filter Semester -->
+          <div class="card border-0 shadow-sm mb-3">
+            <div class="card-body py-2">
+              <div class="d-flex align-items-center gap-2 flex-wrap">
+                <small class="text-muted fw-semibold me-1"><i class="fas fa-filter me-1"></i>Semester:</small>
+                <div id="semesterTabs" class="d-flex gap-2 flex-wrap">
+                  <button class="sem-tab active" data-sem="semua">Semua</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- IPK per Semester -->
+          <div class="card border-0 shadow-sm mb-3" id="ipkPerSemCard" style="display: none">
+            <div class="card-header bg-white border-bottom fw-bold"><i class="fas fa-layer-group text-primary me-2"></i>IPK per Semester</div>
+            <div class="card-body py-3" id="ipkPerSem"></div>
+          </div>
+
+          <!-- Tabel Nilai -->
+          <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-bottom d-flex justify-content-between align-items-center">
+              <span class="fw-bold"><i class="fas fa-list text-primary me-2"></i>Daftar Nilai</span>
+              <span class="badge bg-primary rounded-pill" id="nilaiCount">0 data</span>
+            </div>
+            <div class="card-body p-0" id="nilaiList">
+              <div class="text-center text-muted py-5"><i class="fas fa-spinner fa-spin me-2"></i>Memuat...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL Tambah Nilai -->
+    <div class="modal fade" id="modalTambahNilai" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h6 class="modal-title fw-bold"><i class="fas fa-plus-circle text-primary me-2"></i>Tambah Nilai</h6>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body">
+            <div id="tambahAlert" class="alert alert-danger py-2 small mb-3" style="display: none"></div>
+            <div class="row g-3">
+              <div class="col-12">
+                <label class="form-label fw-semibold">Mata Kuliah</label>
+                <input type="text" id="nMatkul" class="form-control" placeholder="Contoh: Pemrograman Web" />
+              </div>
+              <div class="col-6">
+                <label class="form-label fw-semibold">Semester</label>
+                <select id="nSemester" class="form-select">
+                  <option value="1">Semester 1</option>
+                  <option value="2">Semester 2</option>
+                  <option value="3">Semester 3</option>
+                  <option value="4">Semester 4</option>
+                  <option value="5">Semester 5</option>
+                  <option value="6">Semester 6</option>
+                  <option value="7">Semester 7</option>
+                  <option value="8">Semester 8</option>
+                </select>
+              </div>
+              <div class="col-6">
+                <label class="form-label fw-semibold">SKS</label>
+                <select id="nSks" class="form-select">
+                  <option value="1">1 SKS</option>
+                  <option value="2" selected>2 SKS</option>
+                  <option value="3">3 SKS</option>
+                  <option value="4">4 SKS</option>
+                </select>
+              </div>
+              <div class="col-12">
+                <label class="form-label fw-semibold">
+                  Nilai Angka
+                  <span id="previewGrade" class="badge bg-primary ms-2" style="display: none"></span>
+                </label>
+                <input type="number" id="nAngka" class="form-control" placeholder="0 – 100" min="0" max="100" />
+                <div class="form-text">85–100=A · 80–84=A- · 75–79=B+ · 70–74=B · 65–69=B- · 60–64=C+ · 55–59=C · 50–54=D · &lt;50=E</div>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
+            <button type="button" id="btnSimpanNilai" class="btn btn-primary btn-sm"><i class="fas fa-save me-1"></i>Simpan</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL Edit Nilai -->
+    <div class="modal fade" id="modalEditNilai" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h6 class="modal-title fw-bold"><i class="fas fa-pen text-primary me-2"></i>Edit Nilai</h6>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body">
+            <div id="editNilaiAlert" class="alert alert-danger py-2 small mb-3" style="display: none"></div>
+            <input type="hidden" id="editNilaiId" />
+            <div class="row g-3">
+              <div class="col-12">
+                <label class="form-label fw-semibold">Mata Kuliah</label>
+                <input type="text" id="eNMatkul" class="form-control" />
+              </div>
+              <div class="col-6">
+                <label class="form-label fw-semibold">Semester</label>
+                <select id="eNSemester" class="form-select">
+                  <option value="1">Semester 1</option>
+                  <option value="2">Semester 2</option>
+                  <option value="3">Semester 3</option>
+                  <option value="4">Semester 4</option>
+                  <option value="5">Semester 5</option>
+                  <option value="6">Semester 6</option>
+                  <option value="7">Semester 7</option>
+                  <option value="8">Semester 8</option>
+                </select>
+              </div>
+              <div class="col-6">
+                <label class="form-label fw-semibold">SKS</label>
+                <select id="eNSks" class="form-select">
+                  <option value="1">1 SKS</option>
+                  <option value="2">2 SKS</option>
+                  <option value="3">3 SKS</option>
+                  <option value="4">4 SKS</option>
+                </select>
+              </div>
+              <div class="col-12">
+                <label class="form-label fw-semibold">Nilai Angka</label>
+                <input type="number" id="eNAngka" class="form-control" min="0" max="100" />
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
+            <button type="button" id="btnUpdateNilai" class="btn btn-primary btn-sm"><i class="fas fa-save me-1"></i>Simpan</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+      const API = 'http://localhost:3000';
+      const token = localStorage.getItem('token');
+
+      let allNilai = [];
+      let activeSem = 'semua';
+
+      // ── Helpers ────────────────────────────────────────────────────────
+      function toHuruf(n) {
+        if (n >= 85) return 'A';
+        if (n >= 80) return 'A-';
+        if (n >= 75) return 'B+';
+        if (n >= 70) return 'B';
+        if (n >= 65) return 'B-';
+        if (n >= 60) return 'C+';
+        if (n >= 55) return 'C';
+        if (n >= 50) return 'D';
+        return 'E';
+      }
+      function toBobot(n) {
+        if (n >= 85) return 4.0;
+        if (n >= 80) return 3.7;
+        if (n >= 75) return 3.3;
+        if (n >= 70) return 3.0;
+        if (n >= 65) return 2.7;
+        if (n >= 60) return 2.3;
+        if (n >= 55) return 2.0;
+        if (n >= 50) return 1.0;
+        return 0.0;
+      }
+      function gradeClass(h) {
+        if (h.startsWith('A')) return 'grade-A';
+        if (h.startsWith('B')) return 'grade-B';
+        if (h.startsWith('C')) return 'grade-C';
+        if (h === 'D') return 'grade-D';
+        return 'grade-E';
+      }
+      function calcIPK(arr) {
+        if (!arr.length) return 0;
+        const tb = arr.reduce((s, n) => s + toBobot(parseFloat(n.nilai_angka)) * parseInt(n.sks), 0);
+        const ts = arr.reduce((s, n) => s + parseInt(n.sks), 0);
+        return ts > 0 ? tb / ts : 0;
+      }
+      function ipkPredikat(ipk) {
+        if (ipk >= 3.75) return '🏆 Cumlaude';
+        if (ipk >= 3.5) return '⭐ Sangat Memuaskan';
+        if (ipk >= 3.0) return '👍 Memuaskan';
+        if (ipk >= 2.5) return '✅ Cukup';
+        return '📚 Perlu Peningkatan';
+      }
+      function showAlert(msg, type = 'success') {
+        const el = document.getElementById('globalAlert');
+        el.className = `alert alert-${type} py-2 small mb-3`;
+        el.textContent = msg;
+        el.style.display = 'block';
+        setTimeout(() => (el.style.display = 'none'), 3000);
+      }
+
+      // ── Fetch Nilai ────────────────────────────────────────────────────
+      async function fetchNilai() {
+        try {
+          const res = await fetch(`${API}/api/nilai`, {
+            headers: { Authorization: `Bearer ${token}` },
+          });
+          if (res.status === 401 || res.status === 403) {
+            localStorage.clear();
+            window.location.href = 'index.html';
+            return;
+          }
+          allNilai = await res.json();
+          renderAll();
+        } catch {
+          document.getElementById('nilaiList').innerHTML = '<div class="text-center text-danger py-4"><i class="fas fa-triangle-exclamation me-2"></i>Gagal memuat. Pastikan server backend jalan!</div>';
+        }
+      }
+
+      // ── Render semua komponen ──────────────────────────────────────────
+      function renderAll() {
+        renderSemesterTabs();
+        const filtered = activeSem === 'semua' ? allNilai : allNilai.filter((n) => n.semester == activeSem);
+        renderNilaiList(filtered);
+        renderIPKCard(allNilai);
+        renderDistribusi(allNilai);
+        renderIPKPerSem();
+      }
+
+      // ── Tab semester ───────────────────────────────────────────────────
+      function renderSemesterTabs() {
+        const sems = [...new Set(allNilai.map((n) => n.semester))].sort((a, b) => a - b);
+        const container = document.getElementById('semesterTabs');
+        container.innerHTML = '';
+
+        const addTab = (label, val) => {
+          const btn = document.createElement('button');
+          btn.className = 'sem-tab' + (activeSem == val ? ' active' : '');
+          btn.dataset.sem = val;
+          btn.textContent = label;
+          btn.addEventListener('click', () => {
+            activeSem = val;
+            container.querySelectorAll('.sem-tab').forEach((b) => b.classList.remove('active'));
+            btn.classList.add('active');
+            renderAll();
+          });
+          container.appendChild(btn);
+        };
+
+        addTab('Semua', 'semua');
+        sems.forEach((s) => addTab(`Sem ${s}`, s));
+      }
+
+      // ── List nilai ─────────────────────────────────────────────────────
+      function renderNilaiList(data) {
+        const el = document.getElementById('nilaiList');
+        document.getElementById('nilaiCount').textContent = data.length + ' data';
+
+        if (data.length === 0) {
+          el.innerHTML = '<div class="text-center text-muted py-5"><i class="fas fa-inbox fa-2x mb-2 d-block"></i>Belum ada nilai. Tambah sekarang!</div>';
+          return;
+        }
+
+        const perSem = {};
+        data.forEach((n) => {
+          if (!perSem[n.semester]) perSem[n.semester] = [];
+          perSem[n.semester].push(n);
+        });
+
+        let html = '';
+        Object.keys(perSem)
+          .sort((a, b) => a - b)
+          .forEach((sem) => {
+            const items = perSem[sem];
+            const ipkSem = calcIPK(items);
+            html += `<div class="px-3 py-2 bg-light border-bottom d-flex justify-content-between align-items-center">
+            <span class="fw-bold text-primary small"><i class="fas fa-layer-group me-1"></i>Semester ${sem}</span>
+            <span class="badge bg-primary rounded-pill">IPK: ${ipkSem.toFixed(2)}</span>
+          </div>`;
+            items.forEach((n) => {
+              const huruf = toHuruf(parseFloat(n.nilai_angka));
+              const gClass = gradeClass(huruf);
+              html += `
+            <div class="d-flex align-items-center gap-3 px-3 py-3 border-bottom nilai-row">
+              <div class="grade-badge ${gClass}">${huruf}</div>
+              <div class="flex-grow-1">
+                <div class="fw-semibold">${n.mata_kuliah}</div>
+                <small class="text-muted">${n.sks} SKS · Angka: ${parseFloat(n.nilai_angka).toFixed(1)} · Bobot: ${toBobot(parseFloat(n.nilai_angka)).toFixed(1)}</small>
+              </div>
+              <div class="d-flex gap-1">
+                <button class="btn btn-sm btn-outline-secondary" onclick="openEditNilai(${n.id})" title="Edit"><i class="fas fa-pen"></i></button>
+                <button class="btn btn-sm btn-outline-danger"    onclick="hapusNilai(${n.id})"    title="Hapus"><i class="fas fa-trash"></i></button>
+              </div>
+            </div>`;
+            });
+          });
+        el.innerHTML = html;
+      }
+
+      // ── IPK Card ───────────────────────────────────────────────────────
+      function renderIPKCard(data) {
+        const ipk = calcIPK(data);
+        const totalSks = data.reduce((s, n) => s + parseInt(n.sks), 0);
+        const sems = new Set(data.map((n) => n.semester)).size;
+
+        document.getElementById('ipkValue').textContent = data.length ? ipk.toFixed(2) : '—';
+        document.getElementById('ipkPredikat').textContent = data.length ? ipkPredikat(ipk) : 'Belum ada data';
+        document.getElementById('totalMatkul').textContent = data.length;
+        document.getElementById('totalSks').textContent = totalSks;
+        document.getElementById('totalSemester').textContent = sems;
+
+        const ring = document.getElementById('ipkRing');
+        const pct = Math.min(ipk / 4.0, 1);
+        ring.style.strokeDashoffset = 283 - pct * 283;
+        ring.style.stroke = ipk >= 3.5 ? '#16a34a' : ipk >= 3.0 ? '#0d6efd' : ipk >= 2.5 ? '#f59e0b' : '#dc2626';
+      }
+
+      // ── Distribusi grade ───────────────────────────────────────────────
+      function renderDistribusi(data) {
+        const el = document.getElementById('distribusiGrade');
+        if (!data.length) {
+          el.innerHTML = '<div class="text-center text-muted small py-2">Belum ada data</div>';
+          return;
+        }
+        const grades = {};
+        data.forEach((n) => {
+          const h = toHuruf(parseFloat(n.nilai_angka));
+          grades[h] = (grades[h] || 0) + 1;
+        });
+        const colors = { A: 'bg-success', 'A-': 'bg-success', 'B+': 'bg-primary', B: 'bg-primary', 'B-': 'bg-info', 'C+': 'bg-warning', C: 'bg-warning', D: 'bg-danger', E: 'bg-secondary' };
+        el.innerHTML = Object.entries(grades)
+          .map(([h, count]) => {
+            const pct = Math.round((count / data.length) * 100);
+            return `<div class="mb-2">
+            <div class="d-flex justify-content-between mb-1">
+              <span class="fw-semibold small">Grade ${h}</span>
+              <span class="text-muted small">${count} matkul (${pct}%)</span>
+            </div>
+            <div class="progress rounded-pill" style="height:7px">
+              <div class="progress-bar ${colors[h] || 'bg-secondary'} rounded-pill" style="width:${pct}%"></div>
+            </div>
+          </div>`;
+          })
+          .join('');
+      }
+
+      // ── IPK per semester ───────────────────────────────────────────────
+      function renderIPKPerSem() {
+        const sems = [...new Set(allNilai.map((n) => n.semester))].sort((a, b) => a - b);
+        const card = document.getElementById('ipkPerSemCard');
+        const el = document.getElementById('ipkPerSem');
+        if (sems.length < 2) {
+          card.style.display = 'none';
+          return;
+        }
+        card.style.display = '';
+        el.innerHTML = sems
+          .map((s) => {
+            const items = allNilai.filter((n) => n.semester == s);
+            const ipk = calcIPK(items);
+            const pct = Math.min((ipk / 4) * 100, 100);
+            const color = ipk >= 3.5 ? 'bg-success' : ipk >= 3.0 ? 'bg-primary' : ipk >= 2.5 ? 'bg-warning' : 'bg-danger';
+            return `<div class="mb-3">
+            <div class="d-flex justify-content-between mb-1">
+              <span class="fw-semibold small">Semester ${s}</span>
+              <span class="fw-bold small">${ipk.toFixed(2)}</span>
+            </div>
+            <div class="progress rounded-pill" style="height:9px">
+              <div class="progress-bar ${color} rounded-pill" style="width:${pct}%"></div>
+            </div>
+            <small class="text-muted">${items.length} matkul · ${items.reduce((s, n) => s + parseInt(n.sks), 0)} SKS</small>
+          </div>`;
+          })
+          .join('');
+      }
+
+      // ── Tambah Nilai ───────────────────────────────────────────────────
+      document.getElementById('btnSimpanNilai').addEventListener('click', async () => {
+        const mata_kuliah = document.getElementById('nMatkul').value.trim();
+        const semester = document.getElementById('nSemester').value;
+        const sks = document.getElementById('nSks').value;
+        const nilai_angka = document.getElementById('nAngka').value;
+        const alertEl = document.getElementById('tambahAlert');
+        const btn = document.getElementById('btnSimpanNilai');
+
+        if (!mata_kuliah || !nilai_angka) {
+          alertEl.textContent = 'Mata kuliah dan nilai wajib diisi!';
+          alertEl.style.display = 'block';
+          return;
+        }
+        alertEl.style.display = 'none';
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Menyimpan...';
+
+        try {
+          const res = await fetch(`${API}/api/nilai`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+            body: JSON.stringify({ mata_kuliah, semester, sks, nilai_angka }),
+          });
+          const data = await res.json();
+          if (res.ok) {
+            bootstrap.Modal.getInstance(document.getElementById('modalTambahNilai')).hide();
+            document.getElementById('nMatkul').value = '';
+            document.getElementById('nAngka').value = '';
+            document.getElementById('previewGrade').style.display = 'none';
+            fetchNilai();
+            showAlert('Nilai berhasil ditambahkan! ✅');
+          } else {
+            alertEl.textContent = data.message || 'Gagal menyimpan.';
+            alertEl.style.display = 'block';
+          }
+        } catch {
+          alertEl.textContent = 'Gagal terhubung ke server!';
+          alertEl.style.display = 'block';
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fas fa-save me-1"></i>Simpan';
+        }
+      });
+
+      // Preview grade saat ketik nilai
+      document.getElementById('nAngka').addEventListener('input', (e) => {
+        const val = parseFloat(e.target.value);
+        const preview = document.getElementById('previewGrade');
+        if (!isNaN(val) && val >= 0 && val <= 100) {
+          preview.textContent = toHuruf(val);
+          preview.style.display = '';
+        } else {
+          preview.style.display = 'none';
+        }
+      });
+
+      // ── Edit Nilai ─────────────────────────────────────────────────────
+      function openEditNilai(id) {
+        const n = allNilai.find((x) => x.id === id);
+        if (!n) return;
+        document.getElementById('editNilaiId').value = n.id;
+        document.getElementById('eNMatkul').value = n.mata_kuliah;
+        document.getElementById('eNSemester').value = n.semester;
+        document.getElementById('eNSks').value = n.sks;
+        document.getElementById('eNAngka').value = parseFloat(n.nilai_angka);
+        document.getElementById('editNilaiAlert').style.display = 'none';
+        new bootstrap.Modal(document.getElementById('modalEditNilai')).show();
+      }
+
+      document.getElementById('btnUpdateNilai').addEventListener('click', async () => {
+        const id = document.getElementById('editNilaiId').value;
+        const mata_kuliah = document.getElementById('eNMatkul').value.trim();
+        const semester = document.getElementById('eNSemester').value;
+        const sks = document.getElementById('eNSks').value;
+        const nilai_angka = document.getElementById('eNAngka').value;
+        const alertEl = document.getElementById('editNilaiAlert');
+        const btn = document.getElementById('btnUpdateNilai');
+
+        if (!mata_kuliah || !nilai_angka) {
+          alertEl.textContent = 'Semua kolom wajib diisi!';
+          alertEl.style.display = 'block';
+          return;
+        }
+        alertEl.style.display = 'none';
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Menyimpan...';
+
+        try {
+          const res = await fetch(`${API}/api/nilai/${id}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+            body: JSON.stringify({ mata_kuliah, semester, sks, nilai_angka }),
+          });
+          if (res.ok) {
+            bootstrap.Modal.getInstance(document.getElementById('modalEditNilai')).hide();
+            fetchNilai();
+            showAlert('Nilai berhasil diperbarui! ✅');
+          } else {
+            const data = await res.json();
+            alertEl.textContent = data.message || 'Gagal memperbarui.';
+            alertEl.style.display = 'block';
+          }
+        } catch {
+          alertEl.textContent = 'Gagal terhubung ke server!';
+          alertEl.style.display = 'block';
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fas fa-save me-1"></i>Simpan';
+        }
+      });
+
+      // ── Hapus Nilai ────────────────────────────────────────────────────
+      async function hapusNilai(id) {
+        if (!confirm('Yakin mau hapus nilai ini?')) return;
+        try {
+          const res = await fetch(`${API}/api/nilai/${id}`, {
+            method: 'DELETE',
+            headers: { Authorization: `Bearer ${token}` },
+          });
+          if (res.ok) {
+            fetchNilai();
+            showAlert('Nilai dihapus.', 'warning');
+          }
+        } catch {
+          showAlert('Gagal menghapus nilai.', 'danger');
+        }
+      }
+
+      // ── Init ───────────────────────────────────────────────────────────
+      fetchNilai();
+    </script>
+  </body>
+</html>

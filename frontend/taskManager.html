@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script src="auth-check.js"></script>
+    <title>Task Manager — EduTrack</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+    <style>
+      html {
+        scroll-behavior: smooth;
+      }
+      .section-title {
+        border-left: 4px solid #0d6efd;
+        padding-left: 12px;
+      }
+      .feature-card {
+        border: none;
+        border-radius: 16px;
+        transition:
+          transform 0.2s,
+          box-shadow 0.2s;
+        cursor: pointer;
+        text-decoration: none;
+        color: inherit;
+        display: block;
+      }
+      .feature-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12) !important;
+        color: inherit;
+      }
+      .feature-icon {
+        width: 72px;
+        height: 72px;
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 32px;
+        margin: 0 auto 20px;
+      }
+      .icon-tugas {
+        background: #dbeafe;
+        color: #1d4ed8;
+      }
+      .icon-jadwal {
+        background: #dcfce7;
+        color: #15803d;
+      }
+      .icon-nilai {
+        background: #fef3c7;
+        color: #b45309;
+      }
+      .arrow-icon {
+        width: 36px;
+        height: 36px;
+        background: #f1f5f9;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: background 0.2s;
+      }
+      .feature-card:hover .arrow-icon {
+        background: #0d6efd;
+        color: white;
+      }
+    </style>
+  </head>
+  <body class="bg-light">
+    <!-- NAVBAR -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow fixed-top">
+      <div class="container">
+        <a class="navbar-brand fw-bold" href="index.html"><i class="fas fa-graduation-cap me-2"></i>EduTrack</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navMenu">
+          <ul class="navbar-nav ms-auto align-items-center">
+            <li class="nav-item">
+              <a class="nav-link" href="index.html"><i class="fas fa-home me-1"></i>Home</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link active" href="taskmanager.html"><i class="fas fa-tasks me-1"></i>Task Manager</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="tugas.html"><i class="fas fa-clipboard-check me-1"></i>Tugas</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="jadwal.html"><i class="fas fa-calendar-alt me-1"></i>Jadwal</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="nilai.html"><i class="fas fa-chart-bar me-1"></i>Nilai</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="profile.html"><i class="fas fa-user-circle me-1"></i>Profil</a>
+            </li>
+            <li class="nav-item ms-2">
+              <span class="navbar-text text-white me-2"><i class="fas fa-user-circle me-1"></i><span id="navUserName">...</span></span>
+            </li>
+            <li class="nav-item">
+              <button id="btnLogout" class="btn btn-outline-light btn-sm"><i class="fas fa-right-from-bracket me-1"></i>Logout</button>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+    <!-- /NAVBAR -->
+
+    <div class="container" style="padding-top: 100px; padding-bottom: 60px">
+      <!-- Header -->
+      <div class="text-center mb-5">
+        <h2 class="fw-bold mb-2"><i class="fas fa-tasks text-primary me-2"></i>Task Manager</h2>
+        <p class="text-muted lead">Kelola semua aktivitas akademikmu dari satu tempat.</p>
+      </div>
+
+      <!-- Feature Cards -->
+      <div class="row g-4 justify-content-center">
+        <!-- Manajemen Tugas -->
+        <div class="col-md-4">
+          <a href="tugas.html" class="feature-card card shadow-sm p-4 h-100">
+            <div class="text-center">
+              <div class="feature-icon icon-tugas mx-auto">
+                <i class="fas fa-clipboard-check"></i>
+              </div>
+              <h5 class="fw-bold mb-2">Manajemen Tugas</h5>
+              <p class="text-muted small mb-4">Tambah, kelola, dan selesaikan tugasmu. Lengkap dengan prioritas, deadline, dan progress tracker.</p>
+            </div>
+            <div class="d-flex justify-content-between align-items-center mt-auto">
+              <span class="text-primary fw-semibold small">Buka Tugas</span>
+              <div class="arrow-icon">
+                <i class="fas fa-arrow-right text-primary"></i>
+              </div>
+            </div>
+          </a>
+        </div>
+
+        <!-- Jadwal Kuliah -->
+        <div class="col-md-4">
+          <a href="jadwal.html" class="feature-card card shadow-sm p-4 h-100">
+            <div class="text-center">
+              <div class="feature-icon icon-jadwal mx-auto">
+                <i class="fas fa-calendar-alt"></i>
+              </div>
+              <h5 class="fw-bold mb-2">Jadwal Kuliah</h5>
+              <p class="text-muted small mb-4">Atur jadwal kuliah, praktikum, dan bimbingan dalam satu kalender. Tidak ada lagi jadwal yang bentrok.</p>
+            </div>
+            <div class="d-flex justify-content-between align-items-center mt-auto">
+              <span class="text-success fw-semibold small">Buka Jadwal</span>
+              <div class="arrow-icon">
+                <i class="fas fa-arrow-right text-success"></i>
+              </div>
+            </div>
+          </a>
+        </div>
+
+        <!-- Monitoring Nilai -->
+        <div class="col-md-4">
+          <a href="nilai.html" class="feature-card card shadow-sm p-4 h-100">
+            <div class="text-center">
+              <div class="feature-icon icon-nilai mx-auto">
+                <i class="fas fa-chart-bar"></i>
+              </div>
+              <h5 class="fw-bold mb-2">Monitoring Nilai</h5>
+              <p class="text-muted small mb-4">Lacak nilai per mata kuliah dan hitung IPK otomatis. Lihat tren akademikmu per semester.</p>
+            </div>
+            <div class="d-flex justify-content-between align-items-center mt-auto">
+              <span class="text-warning fw-semibold small">Buka Nilai</span>
+              <div class="arrow-icon">
+                <i class="fas fa-arrow-right text-warning"></i>
+              </div>
+            </div>
+          </a>
+        </div>
+      </div>
+
+      <!-- Quick stats -->
+      <div class="row g-3 mt-4" id="quickStats">
+        <div class="col-4">
+          <div class="card border-0 shadow-sm text-center py-3">
+            <div class="fw-bold fs-4 text-primary" id="statTugas">—</div>
+            <div class="text-muted small">Tugas Aktif</div>
+          </div>
+        </div>
+        <div class="col-4">
+          <div class="card border-0 shadow-sm text-center py-3">
+            <div class="fw-bold fs-4 text-success" id="statJadwal">—</div>
+            <div class="text-muted small">Jadwal/Minggu</div>
+          </div>
+        </div>
+        <div class="col-4">
+          <div class="card border-0 shadow-sm text-center py-3">
+            <div class="fw-bold fs-4 text-warning" id="statIPK">—</div>
+            <div class="text-muted small">IPK Terakhir</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+      const API = 'http://localhost:3000';
+      const token = localStorage.getItem('token');
+
+      // Load quick stats
+      async function loadStats() {
+        try {
+          const headers = { Authorization: `Bearer ${token}` };
+
+          const [resTugas, resJadwal] = await Promise.all([fetch(`${API}/api/tasks`, { headers }), fetch(`${API}/api/jadwal`, { headers })]);
+
+          const tugas = await resTugas.json();
+          const jadwal = await resJadwal.json();
+
+          const aktif = tugas.filter((t) => !t.is_done).length;
+          document.getElementById('statTugas').textContent = aktif;
+          document.getElementById('statJadwal').textContent = jadwal.length;
+        } catch {
+          /* silent */
+        }
+      }
+
+      loadStats();
+    </script>
+  </body>
+</html>

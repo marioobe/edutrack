@@ -1,0 +1,40 @@
+/*
+ * EduTrack — Custom Styles
+ * Hanya rule yang tidak bisa ditangani Bootstrap:
+ * 1. scroll-behavior smooth
+ * 2. border-left section title
+ * 3. SVG ring chart (stroke properties & rotate)
+ * 4. text-decoration line-through untuk tugas done
+*/
+
+html {
+  scroll-behavior: smooth;
+}
+
+.section-title {
+  border-left: 4px solid #0d6efd;
+  padding-left: 12px;
+}
+
+.ring-bg {
+  fill: none;
+  stroke: #e9ecef;
+  stroke-width: 8;
+}
+
+.ring-fg {
+  fill: none;
+  stroke: #0d6efd;
+  stroke-width: 8;
+  stroke-linecap: round;
+  stroke-dasharray: 226;
+  stroke-dashoffset: 136;
+  transform: rotate(-90deg);
+  transform-origin: center;
+  transition: stroke-dashoffset 0.5s ease;
+}
+
+.task-done {
+  text-decoration: line-through;
+  color: #6c757d;
+}
