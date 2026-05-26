@@ -1,23 +1,20 @@
-/**
- * auth-check.js — Route Guard terpusat EduTrack
- * Pasang di SEMUA halaman protected dengan:
- *   <script src="auth-check.js"></script>   ← taruh di <head> atau sebelum script lain
- *
- * Yang dilakukan:
- *  1. Cek apakah token ada di localStorage
- *  2. Decode JWT dan cek apakah sudah expired
- *  3. Kalau tidak valid → redirect ke login.html?expired=1
- *  4. Kalau valid → isi nama user di navbar otomatis
- */
-
 (function () {
   const token = localStorage.getItem('token');
+  const currentPath = window.location.pathname;
+
+  // Cek cerdas: Apakah ini halaman publik?
+  // Menggunakan endsWith dan includes agar aman dari masalah trailing slash (/)
+  const isPublicPage = currentPath.endsWith('index.html') || currentPath.endsWith('login.html') || currentPath.endsWith('register.html') || currentPath.endsWith('/') || !currentPath.includes('.html'); // Tangkap kalau buka /frontend tanpa slash
+
+  // Kalau halaman saat ini adalah halaman publik, STOP eksekusi guard ini.
+  if (isPublicPage) {
+    return;
+  }
 
   // ── Fungsi decode JWT (tanpa library) ──────────────────────────────
   function decodeToken(t) {
     try {
       const payload = t.split('.')[1];
-      // Tambah padding base64 kalau perlu
       const padded = payload + '==='.slice((payload.length + 3) % 4);
       return JSON.parse(atob(padded));
     } catch {
@@ -28,7 +25,6 @@
   // ── Cek 1: Token tidak ada sama sekali ─────────────────────────────
   if (!token) {
     window.location.href = 'login.html';
-    // Hentikan eksekusi script di bawahnya
     throw new Error('AUTH_REDIRECT');
   }
 
@@ -54,22 +50,20 @@
   }
 
   // ── Auto-isi navbar setelah DOM siap ──────────────────────────────
-  // Pakai DOMContentLoaded supaya elemen navUserName sudah ada
   document.addEventListener('DOMContentLoaded', function () {
     const navName = document.getElementById('navUserName');
     if (navName) {
       navName.textContent = localStorage.getItem('userName') || decoded.name || 'User';
     }
 
-    // Pasang logout handler kalau ada tombolnya
+    // Pasang logout handler
     const btnLogout = document.getElementById('btnLogout');
     if (btnLogout) {
-      // Hapus listener lama dulu supaya tidak dobel
       const newBtn = btnLogout.cloneNode(true);
       btnLogout.parentNode.replaceChild(newBtn, btnLogout);
       newBtn.addEventListener('click', function () {
         localStorage.clear();
-        window.location.href = 'index.html'; // kembali ke landing page, bukan login
+        window.location.href = 'index.html'; // Balik ke beranda
       });
     }
   });
