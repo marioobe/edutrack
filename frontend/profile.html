@@ -484,6 +484,32 @@
           document.getElementById('profileJoined').textContent = new Date(payload.iat * 1000).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
         }
       }
+      // loadProfile
+      async function fetchProfileData() {
+        try {
+          const res = await fetch(`${API}/api/auth/profile`, {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          });
+
+          const data = await res.json();
+
+          if (res.ok) {
+            profileData.name = data.name || profileData.name;
+            profileData.email = data.email || profileData.email;
+            profileData.nim = data.nim || '';
+            profileData.prodi = data.prodi || '';
+            profileData.foto = data.foto || '';
+
+            saveLocal();
+            renderHeader();
+            syncModalAvatar();
+          }
+        } catch (err) {
+          console.error('Gagal load profile:', err);
+        }
+      }
 
       // ── Sync avatar kecil di modal ───────────────────────────────────
       function syncModalAvatar() {
@@ -510,22 +536,48 @@
       }
 
       // ── Foto: upload ─────────────────────────────────────────────────
-      document.getElementById('inputFoto').addEventListener('change', function () {
+      // ── Foto: upload ke server ─────────────────────────────────────
+      document.getElementById('inputFoto').addEventListener('change', async function () {
         const file = this.files[0];
+
         if (!file) return;
+
         if (file.size > 2 * 1024 * 1024) {
           showToast('Ukuran foto maksimal 2 MB', 'danger');
           return;
         }
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          profileData.foto = e.target.result;
+
+        try {
+          const formData = new FormData();
+          formData.append('foto', file);
+
+          const res = await fetch(`${API}/api/auth/upload-photo`, {
+            method: 'POST',
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+            body: formData,
+          });
+
+          const data = await res.json();
+
+          if (!res.ok) {
+            throw new Error(data.message || 'Upload gagal');
+          }
+
+          // simpan URL foto dari backend
+          profileData.foto = API + data.foto;
+
           saveLocal();
           renderHeader();
           syncModalAvatar();
-          showToast('Foto profil diperbarui!');
-        };
-        reader.readAsDataURL(file);
+
+          showToast('Foto profil berhasil diupload!');
+        } catch (err) {
+          console.error(err);
+          showToast(err.message, 'danger');
+        }
+
         this.value = '';
       });
 
@@ -835,7 +887,7 @@
       }
 
       // ── Init ─────────────────────────────────────────────────────────
-      renderHeader();
+      fetchProfileData();
       loadProfile();
     </script>
   </body>

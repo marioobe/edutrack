@@ -4,14 +4,21 @@ const token = localStorage.getItem('token');
 // Token diambil dari localStorage (expiry sudah dicek auth-check.js)
 // auth-check.js wajib di-load sebelum app.js di setiap halaman
 
-// Tampilkan nama user di navbar
-document.getElementById('navUserName').textContent = localStorage.getItem('userName') || 'User';
+// Tampilkan nama user di navbar (hanya jika di halaman protected)
+const navUserNameEl = document.getElementById('navUserName');
+const isLandingPage = window.location.pathname.endsWith('index.html') || window.location.pathname === '/' || window.location.pathname === '';
+if (navUserNameEl && !isLandingPage) {
+  navUserNameEl.textContent = localStorage.getItem('userName') || 'User';
+}
 
-// Logout
-document.getElementById('btnLogout').addEventListener('click', () => {
-  localStorage.clear();
-  window.location.href = 'login.html';
-});
+// Logout (hanya jika di halaman protected)
+const btnLogout = document.getElementById('btnLogout');
+if (btnLogout && !isLandingPage) {
+  btnLogout.addEventListener('click', () => {
+    localStorage.clear();
+    window.location.href = 'login.html';
+  });
+}
 
 // =====================
 // GLOBAL STATE
@@ -617,5 +624,8 @@ if (btnKirimPesan) {
 // =====================
 // INIT
 // =====================
-fetchMatkul();
-fetchTasks();
+// Hanya panggil fetch jika berada di halaman tugas (memiliki taskList)
+if (document.getElementById('taskList')) {
+  fetchMatkul();
+  fetchTasks();
+}

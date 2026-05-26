@@ -1,15 +1,23 @@
 const express = require('express');
 const router = express.Router();
-const auth = require('../middleware/authMiddleware');
-const { register, login, getProfile, updateProfile, changePassword } = require('../controllers/authController');
 
-// Public — tidak perlu token
-router.post('/register', register);
-router.post('/login', login);
+const authController = require('../controllers/authController');
+const authMiddleware = require('../middleware/authMiddleware');
+const upload = require('../middleware/uploadMiddleware');
 
-// Protected — butuh token
-router.get('/profile', auth, getProfile);
-router.put('/profile', auth, updateProfile);
-router.put('/password', auth, changePassword);
+// AUTH
+router.post('/register', authController.register);
+router.post('/login', authController.login);
+
+// PROFILE
+router.get('/profile', authMiddleware, authController.getProfile);
+
+router.put('/profile', authMiddleware, authController.updateProfile);
+
+// PASSWORD
+router.put('/password', authMiddleware, authController.changePassword);
+
+// UPLOAD FOTO
+router.post('/upload-photo', authMiddleware, upload.single('foto'), authController.uploadPhoto);
 
 module.exports = router;
